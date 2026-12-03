@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>WL admin</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#CCFF00;color:#000;margin:0;padding:20px;max-width:640px;margin:auto}
+h1{font-size:28px;margin:8px 0 16px}
+input,textarea{width:100%;box-sizing:border-box;font:16px monospace;padding:12px;border:3px solid #000;border-radius:10px;background:#f3ffb3}
+textarea{height:300px;margin:12px 0}
+button{font:700 16px system-ui;padding:13px 20px;border-radius:99px;border:3px solid #000;background:#000;color:#CCFF00;margin:4px 6px 4px 0}
+p{font-weight:600}
+</style></head><body>
+<h1>Whitelist admin</h1>
+<input id="k" type="password" placeholder="Admin key" autocomplete="off">
+<p><button id="go">Load list</button></p>
+<p id="info"></p>
+<div id="box" hidden>
+  <button id="c1">Copy addresses</button><button id="c2">Copy with X + link</button>
+  <textarea id="t" readonly></textarea>
+</div>
+<script>
+const $=i=>document.getElementById(i);let L=[];
+$('go').onclick=async()=>{
+  $('info').textContent='Loading…';
+  const r=await fetch('/api/wl?action=list&key='+encodeURIComponent($('k').value));
+  const j=await r.json();
+  if(!r.ok){$('info').textContent=j.error||'Failed';return}
+  L=j.list;$('info').textContent=j.count+' wallets';$('box').hidden=false;$('t').value=L.map(x=>x.a).join('\n');
+};
+async function cp(txt,b){try{await navigator.clipboard.writeText(txt)}catch(e){$('t').select();document.execCommand('copy')}const o=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=o,1200)}
+$('c1').onclick=e=>{$('t').value=L.map(x=>x.a).join('\n');cp($('t').value,e.target)};
+$('c2').onclick=e=>{$('t').value=L.map(x=>x.a+'\t@'+x.u+'\t'+(x.l||'')).join('\n');cp($('t').value,e.target)};
+</script></body></html>
